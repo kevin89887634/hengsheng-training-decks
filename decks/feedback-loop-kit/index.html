@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正反馈机制 · 新人训练三件套 | 恒晟集团</title>
+<link rel="stylesheet" href="../../assets/tokens.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);
+       font-size:15px;line-height:1.72;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 80px}
+
+  header.top{text-align:center;padding:30px 20px 26px;border-radius:18px;
+    background:linear-gradient(135deg,var(--accent),#1f3557);color:#fff;margin-bottom:26px}
+  header.top h1{font-family:var(--font-display);font-size:29px;margin:0 0 8px;letter-spacing:.5px}
+  header.top p{margin:0;opacity:.9;font-size:14.5px;line-height:1.75}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0 0}
+  .kpi{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 10px}
+  .kpi b{display:block;font-size:21px;font-family:var(--font-display)}
+  .kpi span{font-size:12px;opacity:.88}
+
+  h2{font-family:var(--font-display);font-size:22px;margin:40px 0 6px;
+     padding-bottom:10px;border-bottom:2px solid var(--accent);display:flex;
+     align-items:baseline;gap:12px;flex-wrap:wrap}
+  h2 .n{font-size:13px;font-family:var(--font-body);background:var(--accent-bg);
+        color:var(--accent);padding:3px 10px;border-radius:20px;font-weight:600}
+  h3{font-size:16.5px;margin:22px 0 8px;color:var(--ink)}
+  p{margin:10px 0}
+  .lead{font-size:16px;color:var(--ink-2);margin:14px 0 20px;padding-left:12px;border-left:3px solid var(--key)}
+  code{background:var(--accent-bg);color:var(--accent);padding:1px 6px;border-radius:5px;font-size:13.5px}
+  strong{color:var(--ink)}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0;position:sticky;top:0;
+       background:var(--bg);padding:10px 0;z-index:9;border-bottom:1px solid var(--border)}
+  .tabs button{font:inherit;font-size:14px;padding:9px 16px;border-radius:9px;cursor:pointer;
+    border:1px solid var(--border);background:var(--surface);color:var(--ink-2);font-weight:600}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .pane{display:none}
+  .pane.on{display:block}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+        padding:22px 24px;margin:18px 0}
+  .note{border-left:4px solid var(--key);background:var(--key-bg);padding:14px 18px;
+        border-radius:0 10px 10px 0;margin:16px 0;font-size:14.5px}
+  .note.ok{border-color:var(--ok);background:var(--ok-bg)}
+  .note.danger{border-color:var(--danger);background:var(--danger-bg)}
+  .note.tip{border-color:var(--tip);background:var(--tip-bg)}
+  .note b{display:block;margin-bottom:4px}
+
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px}
+  th,td{border:1px solid var(--border);padding:9px 10px;vertical-align:top;text-align:left}
+  th{background:var(--accent-bg);color:var(--accent);font-weight:700;font-size:13px}
+  tbody tr:nth-child(even){background:rgba(0,0,0,.015)}
+  td.c{text-align:center;white-space:nowrap}
+  .score{font-weight:700;color:var(--accent);white-space:nowrap}
+
+  ul,ol{margin:10px 0;padding-left:22px}
+  li{margin:5px 0}
+
+  /* ===== 打印表单 ===== */
+  .form{background:#fff;border:2px solid #1A2742;border-radius:10px;padding:18px 20px;margin:18px 0;color:#1A2742}
+  .form h4{margin:0 0 12px;font-size:15px;font-family:var(--font-display);
+           border-bottom:1px solid #D8D2C4;padding-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+  .form h4 small{font-size:11.5px;color:#7A8699;font-weight:400;font-family:var(--font-body)}
+  .frow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:9px;font-size:13.5px}
+  .frow > label{display:flex;align-items:baseline;gap:6px}
+  .blank{display:inline-block;border-bottom:1px solid #1A2742;min-width:110px;height:1.15em}
+  .blank.wide{min-width:100%}
+  .fbox{border:1.5px solid #1A2742;border-radius:8px;padding:10px 12px;margin:10px 0}
+  .fbox .lbl{font-size:12.5px;font-weight:700;color:#5E6A82;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+  .fbox .lbl .tag{padding:1px 7px;border-radius:12px;font-size:11px;color:#fff}
+  .tag.g{background:#2C8A60}.tag.r{background:#B14E39}.tag.b{background:#2A4A8C}
+  .wlines{height:2.2em;border-bottom:1px dashed #C4BFB2;margin-bottom:3px}
+  .wlines.tall{height:3.6em}
+  .checkbox{display:inline-block;width:13px;height:13px;border:1.5px solid #1A2742;border-radius:3px;
+            display:inline-block;vertical-align:-2px;margin-right:5px}
+  .mini{font-size:12px;color:#7A8699;margin-top:4px}
+
+  .steps{counter-reset:s;list-style:none;padding:0}
+  .steps li{counter-increment:s;padding-left:38px;position:relative;margin:12px 0}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:25px;height:25px;
+    background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:13px;font-weight:700;font-family:var(--font-body)}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+
+  .footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--border);
+          font-size:12.5px;color:var(--ink-2);line-height:1.8}
+  .printbtn{position:fixed;right:18px;bottom:18px;z-index:20;background:var(--accent);color:#fff;
+    border:0;border-radius:30px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer;
+    box-shadow:0 6px 20px rgba(0,0,0,.2)}
+  .printbtn:hover{filter:brightness(1.1)}
+
+  @media print{
+    body{background:#fff;font-size:12px}
+    .tabs,.printbtn,.hdr-actions{display:none!important}
+    .pane{display:block!important;page-break-before:always}
+    .pane:first-of-type{page-break-before:auto}
+    header.top{background:#1A2742!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;
+      padding:16px;border-radius:0}
+    .card,.form,.note,.grid2>*,.grid3>*{break-inside:avoid}
+    .form{border:1.5pt solid #000;padding:12px}
+    th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    @page{margin:12mm}
+  }
+</style>
+</head>
+<body>
+<button class="printbtn" onclick="window.print()">🖨 打印 / 存 PDF</button>
+
+<div class="wrap">
+<header class="top">
+  <h1>正反馈机制 · 新人训练三件套</h1>
+  <p>把已经存在但闲置的角色扮演剧本，变成每天能看见进步的训练系统。<br>
+     不新增课程，只新增反馈。</p>
+  <div class="kpis">
+    <div class="kpi"><b>7 步</b><span>销售演练评分（每步 0/1/2）</span></div>
+    <div class="kpi"><b>14 分</b><span>单次演练总分</span></div>
+    <div class="kpi"><b>3 件</b><span>每日小胜利，当天闭环</span></div>
+    <div class="kpi"><b>+1 / 1</b><span>导师点评：1 项进步 + 1 项待改</span></div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="on" data-p="p0">总览</button>
+  <button data-p="p1">① 销售演练评分表</button>
+  <button data-p="p2">② 每日三小胜利</button>
+  <button data-p="p3">③ 导师点评卡</button>
+  <button data-p="p4">落地节奏</button>
+</div>
+
+<!-- ============ 总览 ============ -->
+<section class="pane on" id="p0">
+  <h2>核心判断<span class="n">为什么做这三件</span></h2>
+  <div class="lead">
+    现有培训体系<b>不缺内容，缺「看得见的进步」</b>。30 天体系里全是终点目标，
+    中间过程没有可感知的里程碑——新人恰好在最该放弃的第 3-8 周撞上
+    「反馈延迟 3-12 个月」。<br>
+    保险保单签约→佣金到账 3-12 个月，比健身 3 个月放弃 90%、学习 1 个月夭折 80% 都长。
+    这个延迟救不了，<b>只能自己造一个当天能闭合的反馈回路</b>。
+  </div>
+
+  <div class="grid3">
+    <div class="card">
+      <h3>① 销售演练评分表</h3>
+      <p style="font-size:13.5px;color:var(--ink-2)">7 步各 0/1/2 分，每步的「2 分」都写成<b>可观察行为</b>，导师照着判，学员照着知道下一步只改哪 1 项。</p>
+      <p style="font-size:13px;color:var(--ink-2)">骨架用<b>恒晟现行销售七步法</b>（预约→破冰→需求分析→方案展示→处理异议→促成→跟进），评分锚点用 Song 一对一销售教案的实战技术。</p>
+    </div>
+    <div class="card">
+      <h3>② 每日三小胜利</h3>
+      <p style="font-size:13.5px;color:var(--ink-2)">1 次演练 + 3 次邀约 + 1 个知识点，<b>全部 24 小时内闭环</b>。连做 3 天触发一次奖励。</p>
+      <p style="font-size:13px;color:var(--ink-2)">小胜 1 直接把闲置的《角色扮演剧本》资产激活——剧本一直在 vault 里没人用，因为练完不知道进步在哪。</p>
+    </div>
+    <div class="card">
+      <h3>③ 导师点评卡</h3>
+      <p style="font-size:13.5px;color:var(--ink-2)">口头点评最大的问题是凭印象，学员收到的仍是模糊信息。卡片把点评变成<b>两行可存档的文字</b>，30 秒写完。</p>
+      <p style="font-size:13px;color:var(--ink-2)">进步要含<b>原话</b>，待改要含<b>下次怎么改</b>，待改<b>只能 1 项</b>。</p>
+    </div>
+  </div>
+
+  <h2>复练机制<span class="n">整套系统的核心</span></h2>
+  <div class="card">
+    <ol class="steps">
+      <li><strong>演练</strong>（10 分钟以内，按真实节奏，学员扮经纪人、导师扮客户）</li>
+      <li><strong>评分</strong>（7 项各 0/1/2，写 +1 项进步 + 1 项待改）</li>
+      <li><strong>只复练「待改那 1 项」</strong>——不是从头重练</li>
+      <li><strong>再评分</strong>，看增量</li>
+    </ol>
+    <div class="note tip"><b>为什么每次只改 1 项</b>从头到尾重练一遍既慢又看不出进步在哪；改 1 项才能画出清晰的上升曲线。学员一次只能改 1 件事，改 3 件等于 0 件。</div>
+  </div>
+
+  <h2>三层即时奖励<span class="n">L1 当场 · L2 连续 · L3 里程碑</span></h2>
+  <table>
+    <thead><tr><th style="width:70px">层</th><th style="width:230px">触发</th><th>奖励</th><th style="width:110px">时机</th></tr></thead>
+    <tbody>
+      <tr><td class="score">L1</td><td>完成一次演练</td><td>导师/同伴<b>具体表扬</b> + 评分表</td><td>当场</td></tr>
+      <tr><td class="score">L2</td><td>连续 3 天小胜利 / 连续 5 次演练</td><td>小额激励（优先餐券 / 礼品 / 曝光）</td><td>当天</td></tr>
+      <tr><td class="score">L3</td><td>执照通过 / 首张实习单 / 评分破 X 分 / 招募到第 1 人</td><td>表彰 + <b>分享曝光机会</b></td><td>周会 / 月会</td></tr>
+    </tbody>
+  </table>
+  <div class="note ok"><b>L1 必须「当场」+「具体」</b>「你今天需求定位追问到位了」✅ ≠「很好」❌。L3 要给<b>曝光</b>，不只给钱。</div>
+
+  <h2>风险控制<span class="n">已内置设计</span></h2>
+  <table>
+    <thead><tr><th style="width:220px">风险</th><th>对策</th></tr></thead>
+    <tbody>
+      <tr><td>正反馈变「哄小孩」</td><td>L1 表扬必须具体到动作，不许形容词</td></tr>
+      <tr><td>进步榜变排名赛</td><td><b>只用增量排</b>，人人可上榜，绝不公示绝对分</td></tr>
+      <tr><td>激励成本超预算</td><td>L2 优先非现金（餐券 / 礼品 / 曝光）</td></tr>
+      <tr><td>实习单「自己主导」难落实</td><td>设计红线：导师只旁听不介入</td></tr>
+      <tr><td>量化变考核施压</td><td>仪表盘只对学员本人 + 导师可见</td></tr>
+      <tr><td>导师负担加重</td><td>导师侧也算指标（带教数 / 平均进步分 / 90 天留存）+ 给曝光</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 评分表 ============ -->
+<section class="pane" id="p1">
+  <h2>① 销售演练 7 步评分表<span class="n">14 分制 · 可打印</span></h2>
+  <div class="lead">
+    骨架用<b>恒晟现行销售七步法</b>（《恒晟集团-新人30天陪跑营精编版》模块四），每一步的「2 分」锚点用
+    Song 一对一销售教案里的实战技术动作。<br>
+    <b>评分只是手段，进步才是目的</b>——这张表真正的输出不是那个 14 分，是最后那三行。
+  </div>
+
+  <div class="form">
+    <h4>恒晟销售演练 · 7 步评分表 <small>满分 14 分 · 演练时长上限 10 分钟</small></h4>
+    <div class="frow">
+      <label>学员 <span class="blank"></span></label>
+      <label>日期 <span class="blank"></span></label>
+      <label>导师 <span class="blank"></span></label>
+      <label>时长 <span class="blank" style="min-width:60px"></span> 分钟</label>
+    </div>
+    <div class="frow">
+      <label>客户类型：</label>
+      <label><span class="checkbox"></span>重保障</label>
+      <label><span class="checkbox"></span>重现金值</label>
+      <label><span class="checkbox"></span>重财富传承</label>
+      <label><span class="checkbox"></span>不限</label>
+    </div>
+    <table style="font-size:11.5px">
+      <thead><tr>
+        <th style="width:26px">#</th><th style="width:78px">步骤</th><th>0 分（未达）</th><th>1 分（能用）</th><th>2 分（标杆）</th><th style="width:62px">得分</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="c">1</td><td><strong>预约</strong></td><td>没做功课就开始聊</td><td>知道要见谁，但没准备客户背景</td><td>已掌握客户画像（年龄/家庭/身份/预算线索），并想好「为什么找你」的一句话</td><td class="c score">☐0 ☐1 ☐2</td></tr>
+        <tr><td class="c">2</td><td><strong>破冰</strong></td><td>一上来讲产品 / 讲公司历史</td><td>做了寒暄，问了基本情况</td><td>用「见货加钱、见人减岁」式切入；<b>先讲产品种类各自优劣势，不从历史讲起</b></td><td class="c score">☐0 ☐1 ☐2</td></tr>
+        <tr><td class="c">3</td><td><strong>需求分析</strong></td><td>直接问保额或预算</td><td>问了需求，但没定位功能优先级</td><td>完成<b>三问功能定位</b>（保障/免税增值/传承）并让客户自己排序；用 <b>DEDI</b> 追问负债/花费/依靠人/收入损失；用<b>二选一提问法</b>（按需求来还是按预算来）</td><td class="c score">☐0 ☐1 ☐2</td></tr>
+        <tr><td class="c">4</td><td><strong>方案展示</strong></td><td>照着 illustration 念</td><td>能讲清保额 / 现金值 / 保费</td><td>按客户分类定方向（重保障→保额最大；重现金值→最低保额+最大存入；重传承→考虑 Survivorship）；讲 illustration <b>先讲每一行是什么意思</b>，用「我们」不用「你」；生前福利<b>至少讲透护理险六项活动</b></td><td class="c score">☐0 ☐1 ☐2</td></tr>
+        <tr><td class="c">5</td><td><strong>处理异议</strong></td><td>被问住或硬顶</td><td>能回应，但没分类</td><td>「我要考虑考虑」用<b>二选一终极话术直接筛真假</b>；「以后付不出钱」分<b>三种情况</b>答（短期付不出 / 永远付不出 / 既没病也付不出）</td><td class="c score">☐0 ☐1 ☐2</td></tr>
+        <tr><td class="c">6</td><td><strong>促成</strong></td><td>没提申请</td><td>提了，但客户说再想想</td><td>抓住客户<b>点头或主动提问</b>的时机推进「先做申请，批下来之后再调整」；方案<b>不超过 5 个</b>；资料标注细致、让客户带回去</td><td class="c score">☐0 ☐1 ☐2</td></tr>
+        <tr><td class="c">7</td><td><strong>跟进</strong></td><td>没有跟进动作</td><td>有跟进动作</td><td>约定<b>下次具体时间点</b>（不是「再联系」）；资料已发出；<b>24 小时内响应</b>；记住「80% 成交发生在第 4-11 次跟进」</td><td class="c score">☐0 ☐1 ☐2</td></tr>
+      </tbody>
+    </table>
+    <div class="frow" style="margin-top:12px">
+      <label style="font-weight:700">总分 <span class="blank" style="min-width:70px"></span> / 14</label>
+      <label>上次 <span class="blank" style="min-width:70px"></span></label>
+      <label>增量 <span class="blank" style="min-width:70px"></span></label>
+    </div>
+    <div class="fbox">
+      <div class="lbl"><span class="tag g">进步</span> +1 项进步（必须具体到动作 + 原话 + 场景）</div>
+      <div class="wlines"></div><div class="wlines"></div>
+      <div class="mini">正例：你在客户问「那我该买多少」时，没有直接报价，改用了「你希望我按需求来还是按预算来」，客户选了需求导向。</div>
+    </div>
+    <div class="fbox">
+      <div class="lbl"><span class="tag r">待改</span> 1 项待改（只写 1 项，写清「下次怎么改」）</div>
+      <div class="wlines"></div><div class="wlines"></div>
+      <div class="mini">正例：下次遇到「我要考虑考虑」，先别追单，用二选一话术直接问：你是觉得这计划不够完美，还是其实不感兴趣只是客气？</div>
+    </div>
+    <div class="fbox">
+      <div class="lbl"><span class="tag b">复练</span> 下次复练只练这 1 项</div>
+      <div class="frow" style="margin:0">
+        <label>本次待改项 <span class="blank wide"></span></label>
+      </div>
+      <div class="frow" style="margin:0">
+        <label>下次复练日期 <span class="blank"></span></label>
+        <label>复练后得分预期 ≥ <span class="blank" style="min-width:60px"></span> / 14</label>
+      </div>
+    </div>
+  </div>
+
+  <h3>合规红线（先判，再打分）</h3>
+  <div class="note danger">
+    演练中出现<b>承诺收益、贬低同业、保证理赔、夸大产品优势</b>等表达 → <b>本轮不计入进步分</b>，导师当场纠正后重录。<br>
+    演练中出现<b>客户信息外泄 / 用真实客户资料做练习</b> → 立即中止，改用匿名案例。
+  </div>
+
+  <h3>分数刻度（参考，不是目标）</h3>
+  <table>
+    <thead><tr><th style="width:100px">分数</th><th style="width:170px">状态</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="score">0-6</td><td>建立基线</td><td>第一次演练，能跑完就是胜利</td></tr>
+      <tr><td class="score">7-10</td><td>能完整跑通</td><td>7 步都有，但每步都是「能用」档</td></tr>
+      <tr><td class="score">11-12</td><td>接近标杆</td><td>多数步骤能到 2 分</td></tr>
+      <tr><td class="score">13-14</td><td>标杆</td><td>可以开始带教别人</td></tr>
+    </tbody>
+  </table>
+  <div class="note danger"><b>进步榜不按这个分数排，按「比上次涨了多少」排。</b>绝对分排 = 回到结果指标 = 回到「反馈延迟 3-12 个月」的坑。新人第 1 次拿 4 分、导师手下的学员拿 12 分——<b>进步榜上新人赢</b>。</div>
+</section>
+
+<!-- ============ 三小胜利 ============ -->
+<section class="pane" id="p2">
+  <h2>② 每日三小胜利打卡表<span class="n">当天闭环 · 可打印</span></h2>
+  <div class="lead">
+    <b>为什么是「三」个、为什么是「小」</b>：三个刚好能塞进一天的空隙；全部在 24 小时内闭环；
+    <b>频率比强度重要</b>——连续 3 天的反馈比一周一次的大反馈更能撑住人。
+  </div>
+
+  <div class="grid3">
+    <div class="card">
+      <h3>小胜 1 · 演练</h3>
+      <p style="font-size:13.5px"><strong>完成 1 次 10 分钟角色扮演演练</strong></p>
+      <p style="font-size:13px;color:var(--ink-2)">完成定义：演练满 10 分钟 + 拿到一张评分表</p>
+      <p style="font-size:13px;color:var(--ink-2)"><b>当天看到：</b>得分 + 1 项进步 + 1 项待改</p>
+    </div>
+    <div class="card">
+      <h3>小胜 2 · 邀约</h3>
+      <p style="font-size:13.5px"><strong>完成 3 次真实邀约</strong></p>
+      <p style="font-size:13px;color:var(--ink-2)">完成定义：3 通邀约电话/消息，有录音或文字记录</p>
+      <p style="font-size:13px;color:var(--ink-2)"><b>当天看到：</b>3 条记录入库 + 拒绝原因归类</p>
+    </div>
+    <div class="card">
+      <h3>小胜 3 · 知识点</h3>
+      <p style="font-size:13.5px"><strong>学会 1 个新知识点</strong></p>
+      <p style="font-size:13px;color:var(--ink-2)">完成定义：能用自己的话讲给别人听</p>
+      <p style="font-size:13px;color:var(--ink-2)"><b>当天看到：</b>12 题小测当周分数可量化</p>
+    </div>
+  </div>
+
+  <div class="form">
+    <h4>每日三小胜利 · 打卡表 <small>每人每天一行 · 手机可填</small></h4>
+    <div class="frow">
+      <label>姓名 <span class="blank"></span></label>
+      <label>周期 <span class="blank" style="min-width:150px"></span></label>
+      <label>导师 <span class="blank"></span></label>
+    </div>
+    <table style="font-size:11px">
+      <thead><tr>
+        <th style="width:56px">日期</th><th style="width:44px">小胜1</th><th style="width:50px">得分</th>
+        <th style="width:130px">本次待改项（只写1项）</th><th style="width:44px">小胜2</th>
+        <th style="width:130px">拒绝类型 + 客户原话</th><th style="width:100px">小胜3 知识点</th>
+        <th style="width:44px">讲清</th><th style="width:48px">连续</th><th style="width:140px">今日一句（赢了什么）</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="c">&nbsp;</td><td class="c">☐</td><td class="c">/14</td><td></td><td class="c">☐☐☐</td><td></td><td></td><td class="c">☐☐</td><td class="c"></td><td></td></tr>
+        <tr><td class="c">&nbsp;</td><td class="c">☐</td><td class="c">/14</td><td></td><td class="c">☐☐☐</td><td></td><td></td><td class="c">☐☐</td><td class="c"></td><td></td></tr>
+        <tr><td class="c">&nbsp;</td><td class="c">☐</td><td class="c">/14</td><td></td><td class="c">☐☐☐</td><td></td><td></td><td class="c">☐☐</td><td class="c"></td><td></td></tr>
+        <tr><td class="c">&nbsp;</td><td class="c">☐</td><td class="c">/14</td><td></td><td class="c">☐☐☐</td><td></td><td></td><td class="c">☐☐</td><td class="c"></td><td></td></tr>
+        <tr><td class="c">&nbsp;</td><td class="c">☐</td><td class="c">/14</td><td></td><td class="c">☐☐☐</td><td></td><td></td><td class="c">☐☐</td><td class="c"></td><td></td></tr>
+        <tr><td class="c">&nbsp;</td><td class="c">☐</td><td class="c">/14</td><td></td><td class="c">☐☐☐</td><td></td><td></td><td class="c">☐☐</td><td class="c"></td><td></td></tr>
+        <tr><td class="c">&nbsp;</td><td class="c">☐</td><td class="c">/14</td><td></td><td class="c">☐☐☐</td><td></td><td></td><td class="c">☐☐</td><td class="c"></td><td></td></tr>
+        <tr><td class="c">&nbsp;</td><td class="c">☐</td><td class="c">/14</td><td></td><td class="c">☐☐☐</td><td></td><td></td><td class="c">☐☐</td><td class="c"></td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="mini">「今日一句」必填——不能写「还行」这种废话，要写具体做了什么。</div>
+  </div>
+
+  <h3>小胜 2 的 3 个邀约，建议选这三种</h3>
+  <table>
+    <thead><tr><th style="width:110px">类型</th><th style="width:280px">对象</th><th>练什么</th></tr></thead>
+    <tbody>
+      <tr><td><strong>熟市场</strong></td><td>家人、朋友、以前的同事</td><td>开口 + 处理「我不需要」</td></tr>
+      <tr><td><strong>转介绍</strong></td><td>客户的朋友（问客户：「你身边有没有同样想给孩子留一笔钱的人？」）</td><td>借势 + 二次信任</td></tr>
+      <tr><td><strong>生市场</strong></td><td>目标客户画像匹配的人（社群、行业群、线下活动）</td><td>陌生开场白</td></tr>
+    </tbody>
+  </table>
+  <div class="note tip"><b>每次邀约后 30 秒内</b>记一句客户原话 + 判断拒绝类型（时机不对 / 需求不对 / 信任不够 / 产品不对）。<b>拒绝分类准确率</b>是新人前 3 个月最该盯的指标，不是成交件数。</div>
+
+  <h3>连续奖励触发（提前说清楚，别等做到才宣布）</h3>
+  <table>
+    <thead><tr><th style="width:280px">连续达成</th><th>触发什么</th></tr></thead>
+    <tbody>
+      <tr><td>连续 3 天三小胜利</td><td><b>L2 激励</b>（餐券 / 礼品 / 曝光，优先非现金）</td></tr>
+      <tr><td>连续 5 次演练</td><td><b>L2 激励</b></td></tr>
+      <tr><td>累计 10 次演练 / 评分首次破 8 分 / 首次通过执照 / 首张实习单 / 招募到第 1 人</td><td><b>L3 里程碑表彰</b>（周会或月会上讲 + 给曝光机会）</td></tr>
+    </tbody>
+  </table>
+  <div class="note ok"><b>规则要公开。</b>奖励标准在第一天就告诉所有学员，让他们知道「做到什么会有反馈」——这本身也是信息输入。</div>
+</section>
+
+<!-- ============ 点评卡 ============ -->
+<section class="pane" id="p3">
+  <h2>③ 导师点评卡<span class="n">+1 项进步 / 1 项待改 · 可打印</span></h2>
+  <div class="lead">
+    口头点评最大的问题是<b>凭印象</b>——学员听到的仍是模糊信息。这张卡把导师点评变成
+    <b>两行可存档的文字</b>：一行进步、一行待改，各不超过两句。<br>
+    <b>这张卡的成本是 30 秒</b>，但它替掉的「模糊反馈」是恒晟新人流失的最大隐性原因。
+  </div>
+
+  <div class="form">
+    <h4>恒晟销售演练 · 导师点评卡 <small>每次演练一张</small></h4>
+    <div class="frow">
+      <label>学员 <span class="blank"></span></label>
+      <label>日期 <span class="blank"></span></label>
+      <label>导师 <span class="blank"></span></label>
+    </div>
+    <div class="frow">
+      <label>客户类型：</label>
+      <label><span class="checkbox"></span>重保障</label>
+      <label><span class="checkbox"></span>重现金值</label>
+      <label><span class="checkbox"></span>重传承</label>
+      <label><span class="checkbox"></span>不限</label>
+    </div>
+    <div class="frow">
+      <label>本次得分 <span class="blank" style="min-width:60px"></span> / 14</label>
+      <label>上次 <span class="blank" style="min-width:60px"></span></label>
+      <label>增量 <span class="blank" style="min-width:60px"></span></label>
+    </div>
+    <div class="frow">
+      <label>评分表编号：</label>
+      <label><span class="checkbox"></span>1 预约</label>
+      <label><span class="checkbox"></span>2 破冰</label>
+      <label><span class="checkbox"></span>3 需求分析</label>
+      <label><span class="checkbox"></span>4 方案展示</label>
+      <label><span class="checkbox"></span>5 异议处理</label>
+      <label><span class="checkbox"></span>6 促成</label>
+      <label><span class="checkbox"></span>7 跟进</label>
+    </div>
+    <div class="fbox">
+      <div class="lbl"><span class="tag g">+1 项进步</span> 只写 1 项，写具体动作 + 原话 + 场景</div>
+      <div class="wlines"></div><div class="wlines"></div>
+    </div>
+    <div class="fbox">
+      <div class="lbl"><span class="tag r">1 项待改</span> 只写 1 项，写清「下次怎么改」</div>
+      <div class="wlines"></div><div class="wlines"></div>
+    </div>
+    <div class="fbox">
+      <div class="lbl"><span class="tag b">下次复练只练这 1 项</span></div>
+      <div class="frow" style="margin:0"><label>待改项 <span class="blank wide"></span></label></div>
+      <div class="frow" style="margin:0">
+        <label>下次复练日期 <span class="blank"></span></label>
+        <label>复练后得分预期 ≥ <span class="blank" style="min-width:60px"></span> / 14</label>
+      </div>
+    </div>
+    <div class="frow" style="margin-top:10px">
+      <label>本周进步分累计 <span class="blank" style="min-width:60px"></span></label>
+      <label>连续打卡天数 <span class="blank" style="min-width:60px"></span></label>
+      <label>导师签名 <span class="blank"></span></label>
+    </div>
+  </div>
+
+  <h3>写法的 3 个硬标准</h3>
+  <div class="grid3">
+    <div class="card">
+      <h3>1 · 进步必须含「原话」</h3>
+      <p style="font-size:13px">✅ <em>「你在客户问『那我该买多少』时，改用了『你希望我按需求来还是按预算来』，客户选了需求导向。」</em></p>
+      <p style="font-size:13px">❌ 「你今天需求挖掘做得不错。」</p>
+      <p style="font-size:12.5px;color:var(--ink-2)"><b>原话 = 可复制的动作。</b>学员记住原话，下次能用；记住形容词，下次只会更努力但不知道改哪。</p>
+    </div>
+    <div class="card">
+      <h3>2 · 待改必须含「下次怎么改」</h3>
+      <p style="font-size:13px">✅ <em>「下次遇到『我要考虑考虑』，先别追单，用二选一话术直接问：你是觉得这计划不够完美，还是其实不感兴趣只是客气？」</em></p>
+      <p style="font-size:13px">❌ 「下次再注意一下异议处理。」</p>
+      <p style="font-size:12.5px;color:var(--ink-2)"><b>「注意」不是动作。</b>待改项必须是能当场做出来的具体动作或一句具体的话。</p>
+    </div>
+    <div class="card">
+      <h3>3 · 待改只能 1 项</h3>
+      <p style="font-size:13px">学员一次能改 1 件事。写 3 项 = 学员 3 件都没改 = 反馈强度归零。</p>
+      <p style="font-size:13px"><b>例外：合规问题不占这 1 项名额。</b>合规问题当场纠正、当天补练，进步分不计入本轮。</p>
+    </div>
+  </div>
+
+  <h3>禁语清单（出现即打回重写）</h3>
+  <table>
+    <thead><tr><th style="width:45%">❌ 不要说</th><th>✅ 改成</th></tr></thead>
+    <tbody>
+      <tr><td>你今天很好 / 不错</td><td>你在〈场景〉用了「〈原话〉」，〈反应〉</td></tr>
+      <tr><td>你很有潜力</td><td>你现在能稳定做到〈具体动作〉，下一步是〈具体动作〉</td></tr>
+      <tr><td>状态不太对啊</td><td>今天 1-2 分扣在〈某步〉，原因是〈具体〉</td></tr>
+      <tr><td>差不多了</td><td>评分表第 4 步是 1 分，标杆是〈标杆动作〉，差这一步</td></tr>
+      <tr><td>再努力一下</td><td>这周连续打卡 4 天，下次目标是第 5 步到 2 分</td></tr>
+      <tr><td>你有天赋</td><td>你今天第 3 步一次到位，比上周快了一轮</td></tr>
+    </tbody>
+  </table>
+
+  <h3>导师自己也要被看见</h3>
+  <table>
+    <thead><tr><th style="width:180px">导师侧指标</th><th style="width:240px">怎么看</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td>带教学员数</td><td>本月带了几个人</td><td>团队规模贡献</td></tr>
+      <tr><td>学员平均进步分</td><td>学员本月评分增量平均</td><td>带教质量</td></tr>
+      <tr><td>学员 90 天留存率</td><td>带的人 3 个月还在不在</td><td><b>带教质量的终极指标</b></td></tr>
+    </tbody>
+  </table>
+  <div class="note ok"><b>学员 90 天留存率 = 带教质量的终极指标</b>，也是给公司看的「训练系统有效性」证据——比任何课程满意度问卷都有说服力。导师自己也要收到反馈：「你带的这个学员本月进步 +4.2 分」要有人告诉他。</div>
+
+  <h3>每周进步榜（只按增量排，人人可上榜）</h3>
+  <table>
+    <thead><tr><th style="width:70px">名次</th><th style="width:140px">学员</th><th style="width:140px">本月评分增量</th><th style="width:140px">连续打卡天数</th><th>上榜理由</th></tr></thead>
+    <tbody>
+      <tr><td class="c">1</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="c">2</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="c">3</td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="note danger"><b>规则</b>：排的是<b>增量</b>不是绝对分（新人首月 4 分涨到 9 分 = 榜一）；<b>人人可上榜</b>，只要本月有增量；上榜理由写具体做了什么；<b>榜只公示进步，不公示绝对分</b>。</div>
+</section>
+
+<!-- ============ 落地 ============ -->
+<section class="pane" id="p4">
+  <h2>改造后的 30 天节奏<span class="n">三件套嵌进现有体系</span></h2>
+  <div class="card">
+    <table>
+      <thead><tr><th style="width:120px">阶段</th><th style="width:80px">时间</th><th>三件套怎么用</th><th style="width:200px">填掉的原来那个坑</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Day 1</strong></td><td>入组当天</td><td><b>第 1 次演练 + 第 1 张评分表</b>——第一天就尝到「我能做到」的甜头</td><td>不是听完一堆制度回家焦虑</td></tr>
+        <tr><td><strong>Day 2-7</strong></td><td>执照期</td><td>每日三小胜利 + L1 即时表扬（每天都有）</td><td>反馈真空</td></tr>
+        <tr><td><strong>Day 8-21</strong></td><td>技能期</td><td>+ 每周 12 题小测 + 周会进步榜</td><td><b>「学完怎么证明学完了」</b></td></tr>
+        <tr><td><strong>Day 22-30</strong></td><td>实战期</td><td>+ 实习单 + 收入预览 + 成交 30 天后本人回访</td><td><b>付出最大收益为零</b></td></tr>
+        <tr><td><strong>Day 31+</strong></td><td>3-12 个月真空期</td><td>每周演练不断 + 每月评分趋势 + 月度进步榜</td><td><b>用「趋势线不中断」对抗「佣金没来」</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>三阶段的不同重点</h2>
+  <table>
+    <thead><tr><th style="width:150px">阶段</th><th>小胜 1 · 演练</th><th>小胜 2 · 邀约</th><th>小胜 3 · 知识点</th></tr></thead>
+    <tbody>
+      <tr><td><strong>认知建立期</strong><br>Day 1-7</td><td>讲产品种类 + 三问功能定位，2 分钟版</td><td>熟市场为主，练开口</td><td>产品线 + 执照考试要点</td></tr>
+      <tr><td><strong>技能学习期</strong><br>Day 8-21</td><td>完整 7 步演练，用评分表</td><td>熟市场 + 转介绍</td><td>IUL / 年金 / Term 概念 + 护理险六项活动</td></tr>
+      <tr><td><strong>实战突破期</strong><br>Day 22-30</td><td>客户类型专项（重保障/重现金值/重传承）</td><td>生市场 + 转介绍</td><td>异议处理 + 合规红线</td></tr>
+      <tr><td><strong>真空期</strong><br>Day 31+</td><td>每周 2 次（不能断）</td><td>维持 3 次</td><td>每月 1 次自测</td></tr>
+    </tbody>
+  </table>
+
+  <h2>本周就能开工的活</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3>P0-1 · 评分表</h3>
+      <p style="font-size:13px;color:var(--ink-2)">本页已可打印发给导师。<b>工作量 2 小时</b>（印 + 培训导师怎么判分 + 第一次演练）</p>
+    </div>
+    <div class="card">
+      <h3>P0-2 · 打卡表</h3>
+      <p style="font-size:13px;color:var(--ink-2)">本页已可打印 / 手机填。<b>工作量 1 小时</b>（建表 + 跟学员公布奖励规则）</p>
+    </div>
+    <div class="card">
+      <h3>P0-3 · 点评卡</h3>
+      <p style="font-size:13px;color:var(--ink-2)">本页已可打印。<b>工作量 30 分钟</b>（印卡 + 跟导师强调「只写 1 项待改」）</p>
+    </div>
+  </div>
+  <div class="note tip">
+    <b>次周</b>：进步仪表盘（2-3 天）· 进步榜周会模板（1 小时）· 心态课模块 5「无反馈期管理」补写（2 小时）
+  </div>
+
+  <h2>教练提示</h2>
+  <div class="card">
+    <ul>
+      <li><b>三个都勾才算一天完成</b>，但只要有一个没做到，不算失败——第二天接着做，别断。</li>
+      <li><b>连续天数断了不补</b>，也不追责。追责会让打卡变成应付。</li>
+      <li>看到「今日一句」写敷衍了，<b>当场指出</b>——这张表的价值在于逼出具体认知。</li>
+      <li><b>导师每天扫一眼打卡表</b>，只跟连续天数断掉的学员聊，不追每一个。</li>
+      <li>学员连续 2 次没提升 → 不是他不行，是<b>待改项选错了</b>（太难或太大）。把待改项切小到「一句话」级别。</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <b>来源</b>：02_保险知识/培训体系/Song一对一销售/（01-07 七份分步教案 + 角色扮演剧本）· 02_保险知识/培训体系/新人入职培训/恒晟集团-新人30天陪跑营精编版.md（销售七步法 / 跟进策略）<br>
+    <b>设计依据</b>：Facebook Reel《用正反馈撑过无反馈期》（林哲許，4:49）· 02_保险知识/培训体系/课程大纲/恒晟培训体系优化设计_正反馈机制_2026-12-02.md<br>
+    <b>版本</b>：v1.0 · 2026-12-02 · 恒晟集团<br>
+    <span style="color:var(--ink-2)">打印建议：A4 纵向，各节单独打印分发；或整页打印后按标签裁切。</span>
+  </div>
+</section>
+
+</div>
+
+<script>
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){x.classList.remove('on')});
+    document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    document.getElementById(b.dataset.p).classList.add('on');
+    window.scrollTo({top:0,behavior:'smooth'});
+  };
+});
+</script>
+</body>
+</html>
